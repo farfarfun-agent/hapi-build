@@ -13,7 +13,7 @@ on:
         description: 客户端
         type: choice
         default: all
-        options: [all, android, ios, macos]
+        options: [all, android, ios, macos, macos-arm64, macos-x86_64]
         required: true
       publish:
         description: 三端全部成功后发布 GitHub Release（仅 all 生效）
@@ -53,8 +53,9 @@ jobs:
           sha=$(gh api "repos/tiann/hapi/commits/$tag" --jq '.sha')
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           case "$PLATFORM" in
-            all) apple='["ios","macos"]' ;;
-            ios|macos) apple="[\"$PLATFORM\"]" ;;
+            all) apple='["ios","macos-arm64","macos-x86_64"]' ;;
+            macos) apple='["macos-arm64","macos-x86_64"]' ;;
+            ios|macos-arm64|macos-x86_64) apple="[\"$PLATFORM\"]" ;;
             android) apple='[]' ;;
             *) exit 1 ;;
           esac
@@ -154,7 +155,7 @@ jobs:
         run: bash scripts/build-apple.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: HAPI-${{ needs.source.outputs.tag }}-${{ matrix.target }}-unsigned
+          name: HAPI-${{ needs.source.outputs.tag }}-${{ matrix.target == 'ios' && 'ios-unsigned' || matrix.target }}
           path: dist/
           overwrite: true
           if-no-files-found: error
