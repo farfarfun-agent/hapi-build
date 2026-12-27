@@ -2,6 +2,12 @@
 
 从 [tiann/hapi](https://github.com/tiann/hapi) 的正式版本编译原生 Android、iOS 和 macOS 客户端。仅手动运行，产物保存在私有仓库的 Actions 中。工作流不会连接你的 Hub，也不需要 Hub 令牌、模型密钥或服务器地址。
 
+## 官方端型
+
+[上游 v0.37.4 的商店版](https://github.com/tiann/hapi/blob/v0.37.4/docs/guide/native-apps.md) 支持 Android 8+、iOS/iPadOS 17+ 和 macOS 14+（Apple 芯片）。这些应用共用同一个 Hub。Mac 端来自 iOS 工程的 Mac Catalyst 目标，本仓库同时编译 Intel 架构，构建检查只验证二进制中包含对应架构。
+
+Windows、Linux 和其他有浏览器的设备可用 Web/PWA。上游还提供 Telegram Mini App。上述网页入口，以及用于运行 Hub、Runner 的命令行工具均不在本工作流的打包范围内。
+
 ## 开始构建
 
 1. 打开 [Actions → Build HAPI](https://github.com/farfarfun-agent/hapi-build/actions/workflows/build.yml)，点击 **Run workflow**，选择 `main`。
@@ -20,7 +26,7 @@ gh workflow run build.yml -R farfarfun-agent/hapi-build --ref main -f version=v0
 | --- | --- | --- |
 | Android | `HAPI-版本-android.apk` | 已用内部测试证书签名。Android 8 及以上，允许安装该来源的应用后可安装 |
 | iOS / iPadOS | `HAPI-版本-ios-unsigned.ipa` | 真机 arm64 包，需签名和匹配的描述文件，不能直接安装 |
-| macOS | `HAPI-版本-macos-unsigned.app.zip` | Mac Catalyst 通用包，支持 Apple 芯片和 Intel，需正式签名才能可靠使用钥匙串配对 |
+| macOS | `HAPI-版本-macos-unsigned.app.zip` | Mac Catalyst 通用包，包含 arm64 和 x86_64，需正式签名才能可靠使用钥匙串配对 |
 
 安装后使用客户端的手动配对或扫码功能连接 Hub。自建版未配置官方推送和 Passkey 接入。
 
