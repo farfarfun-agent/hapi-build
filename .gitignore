@@ -1,0 +1,14 @@
+/upstream/
+/dist/
+/Payload/
+/input/
+*.apk
+*.ipa
+*.p12
+*.key
+*.keystore
+*.jks
+*.mobileprovision
+*.provisionprofile
+*.password
+.DS_Store

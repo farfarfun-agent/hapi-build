@@ -1,0 +1,3 @@
+# GitHub-hosted Xcode image used by tiann/hapi; actionlint 1.7.12 lacks this label.
+self-hosted-runner:
+  labels: [xcode-27]
