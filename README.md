@@ -1,6 +1,12 @@
 # HAPI 客户端构建
 
-从 [tiann/hapi](https://github.com/tiann/hapi) 的正式版本编译原生 Android、iOS 和 macOS 客户端。仅手动运行，产物保存在私有仓库的 Actions 中。工作流不会连接你的 Hub，也不需要 Hub 令牌、模型密钥或服务器地址。
+从 [tiann/hapi](https://github.com/tiann/hapi) 的正式版本编译原生 Android、iOS 和 macOS 客户端。手动触发，默认在三端成功后发布到 GitHub Releases。工作流不会连接你的 Hub，也不需要 Hub 令牌、模型密钥或服务器地址。
+
+## 下载安装包
+
+打开 [最新 Release](https://github.com/farfarfun-agent/hapi-build/releases/latest)，在平台表格中直接下载 APK、IPA 或 Mac 应用 ZIP，无需登录。历史版本见 [Releases](https://github.com/farfarfun-agent/hapi-build/releases)。这是社区自建版，Android 已独立签名，两个 Apple 包需要自行签名。
+
+下载同一版本的 `SHA256SUMS` 和所需安装包，在下载目录执行 `shasum -a 256 --ignore-missing -c SHA256SUMS`。如当前系统不支持 `--ignore-missing`，可执行 `shasum -a 256 文件名` 并与清单中的对应行比对。
 
 ## 官方端型
 
@@ -12,7 +18,9 @@ Windows、Linux 和其他有浏览器的设备可用 Web/PWA。上游还提供 T
 
 1. 打开 [Actions → Build HAPI](https://github.com/farfarfun-agent/hapi-build/actions/workflows/build.yml)，点击 **Run workflow**，选择 `main`。
 2. `version` 默认 `latest`，也可以填写 `v0.37.4` 或 `0.37.4`。`platform` 选择 `all`、`android`、`ios` 或 `macos`。
-3. 在运行详情底部的 **Artifacts** 下载以 `HAPI-` 开头的压缩包，解压后可执行 `shasum -a 256 -c SHA256SUMS`。成品保留 30 天。
+3. 保持 `publish` 勾选且选择 `all`，三端通过校验后自动发布与上游同名的版本。仅编译单端或取消勾选时，可在运行详情底部的 **Artifacts** 下载以 `HAPI-` 开头的压缩包，保留 30 天。
+
+同一版本已发布时会保留原有附件。补发未发布的完整构建时，打开 [Publish HAPI](https://github.com/farfarfun-agent/hapi-build/actions/workflows/release.yml)，选择 `main` 并填写成功的三端构建运行 ID（运行链接里 `/runs/` 后面的数字）。无需重新编译，原始 Artifacts 须仍在保留期内。
 
 用 GitHub CLI 单独构建 Mac 客户端时，可以执行以下命令。
 
@@ -44,4 +52,4 @@ gh workflow run build.yml -R farfarfun-agent/hapi-build --ref main -f version=v0
 
 ## 来源与复核
 
-每次运行将版本解析为同一个上游提交，各平台共用这个 SHA。每个成品附带 `SOURCE.txt`、构建仓库提交链接和 `SHA256SUMS`。Android 另附包名补丁。上游采用 [AGPL-3.0-only](https://github.com/tiann/hapi/blob/main/LICENSE)，对外分发时请同时履行许可证及对应源码提供义务。
+每次运行将版本解析为同一个上游提交，各平台共用这个 SHA。每个 Actions 成品附带 `SOURCE.txt`、构建仓库提交链接和 `SHA256SUMS`。Android 另附包名补丁。Release 包含三个独立安装包、完整源码包和校验清单。请选择名称以 `-source.tar.gz` 结尾的附件获取上游源码及构建脚本，GitHub 自动生成的 Source code 只包含构建仓库。上游采用 [AGPL-3.0-only](https://github.com/tiann/hapi/blob/main/LICENSE)，对外分发时请同时履行许可证及对应源码提供义务。

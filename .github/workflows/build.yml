@@ -15,6 +15,10 @@ on:
         default: all
         options: [all, android, ios, macos]
         required: true
+      publish:
+        description: 三端全部成功后发布 GitHub Release（仅 all 生效）
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -155,3 +159,11 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    needs: [sign, apple]
+    if: inputs.publish && inputs.platform == 'all' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/release.yml

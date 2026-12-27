@@ -1,0 +1,50 @@
+name: Publish HAPI
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: 已成功完成三端构建的 Build HAPI 运行 ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-hapi-${{ inputs.build_run || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify build origin and fetch finished clients
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run || github.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN")
+          build=$(jq -er --arg repo "$GITHUB_REPOSITORY" --arg current "$GITHUB_RUN_ID" '
+            select(.head_repository.full_name == $repo and .head_branch == "main"
+              and .event == "workflow_dispatch" and .path == ".github/workflows/build.yml"
+              and (.conclusion == "success" or (.id|tostring) == $current)) | .head_sha
+          ' <<< "$run")
+          git merge-base --is-ancestor "$build" HEAD
+          gh run download "$BUILD_RUN" --pattern 'HAPI-*' --dir clients
+          bash scripts/verify-clients.sh "$build"
+          echo "BUILD=$build" >> "$GITHUB_ENV"
+          echo "BUILD_RUN=$BUILD_RUN" >> "$GITHUB_ENV"
+      - name: Publish packages, corresponding source and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish.sh
