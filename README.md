@@ -1,0 +1,41 @@
+# HAPI 客户端构建
+
+从 [tiann/hapi](https://github.com/tiann/hapi) 的正式版本编译原生 Android、iOS 和 macOS 客户端。仅手动运行，产物保存在私有仓库的 Actions 中。工作流不会连接你的 Hub，也不需要 Hub 令牌、模型密钥或服务器地址。
+
+## 开始构建
+
+1. 打开 [Actions → Build HAPI](https://github.com/farfarfun-agent/hapi-build/actions/workflows/build.yml)，点击 **Run workflow**，选择 `main`。
+2. `version` 默认 `latest`，也可以填写 `v0.37.4` 或 `0.37.4`。`platform` 选择 `all`、`android`、`ios` 或 `macos`。
+3. 在运行详情底部的 **Artifacts** 下载以 `HAPI-` 开头的压缩包，解压后可执行 `shasum -a 256 -c SHA256SUMS`。成品保留 30 天。
+
+用 GitHub CLI 单独构建 Mac 客户端时，可以执行以下命令。
+
+```sh
+gh workflow run build.yml -R farfarfun-agent/hapi-build --ref main -f version=v0.37.4 -f platform=macos
+```
+
+## 产物与安装
+
+| 平台 | 产物 | 使用条件 |
+| --- | --- | --- |
+| Android | `HAPI-版本-android.apk` | 已用内部测试证书签名。Android 8 及以上，允许安装该来源的应用后可安装 |
+| iOS / iPadOS | `HAPI-版本-ios-unsigned.ipa` | 真机 arm64 包，需签名和匹配的描述文件，不能直接安装 |
+| macOS | `HAPI-版本-macos-unsigned.app.zip` | Mac Catalyst 通用包，支持 Apple 芯片和 Intel，需正式签名才能可靠使用钥匙串配对 |
+
+安装后使用客户端的手动配对或扫码功能连接 Hub。自建版未配置官方推送和 Passkey 接入。
+
+### Android 签名
+
+使用 JDK 21 和上游 Gradle Wrapper。保留完整提交历史以计算版本号，通过 [补丁](scripts/android-id.patch) 将应用 ID 改为 `com.farfarfun.agent.hapi`，可与官方版共存。中间产物 `unsigned-android-*` 只保留一天，不能直接安装。
+
+签名在独立的 Ubuntu 任务中完成，只在 `main` 上执行。该任务使用仓库 Actions Secrets 中的 `ANDROID_P12_BASE64`（PKCS#12 的 Base64，别名 `hapi`）和 `ANDROID_P12_PASSWORD`（密钥及容器共用密码）。签名后验证 APK 签名、对齐和应用 ID。保管好证书备份，换签名后旧安装无法直接覆盖升级。
+
+### Apple 签名
+
+使用 GitHub 的 `xcode-27` 环境及上游 `Hapi` scheme 构建 Release。保留原生通知扩展，未上传 Apple 证书，未公证，也不会提交到应用商店。
+
+要在设备上使用，按 [上游 Apple 开发说明](https://github.com/tiann/hapi/blob/v0.37.4/ios/README.md) 为 `Hapi` 和 `HapiNotificationService` 配置自己的 Team、Bundle ID、匹配的描述文件和共享 Keychain 访问组，再签名。Mac 端仅用临时签名可能导致配对时报 `Could not save`。上游 v0.37.4 要求 iOS 17 或 macOS 14 及以上。
+
+## 来源与复核
+
+每次运行将版本解析为同一个上游提交，各平台共用这个 SHA。每个成品附带 `SOURCE.txt`、构建仓库提交链接和 `SHA256SUMS`。Android 另附包名补丁。上游采用 [AGPL-3.0-only](https://github.com/tiann/hapi/blob/main/LICENSE)，对外分发时请同时履行许可证及对应源码提供义务。
