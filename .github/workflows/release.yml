@@ -55,7 +55,7 @@ jobs:
           base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
           mkdir downloads
           cd downloads
-          for name in SHA256SUMS "HAPI-$TAG-"{android.apk,ios-unsigned.ipa,macos-arm64.app.zip,macos-x86_64.app.zip,source.tar.gz}; do
+          for name in SHA256SUMS "HAPI-$TAG-"{android.apk,ios-unsigned.ipa,macos-arm64.dmg,macos-x86_64.dmg,source.tar.gz}; do
             curl -q -fsSL --retry 3 --retry-all-errors --max-time 150 "$base/$name" -o "$name"
             test -s "$name"
           done

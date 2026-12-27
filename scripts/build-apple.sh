@@ -37,11 +37,11 @@ if [[ "$TARGET" == ios ]]; then
   mkdir Payload
   ditto "$app" Payload/Hapi.app
   ditto -c -k --keepParent --norsrc Payload "dist/$file"
+  unzip -tq "dist/$file"
 else
-  file="HAPI-$TAG-$TARGET.app.zip"
+  file="HAPI-$TAG-$TARGET.dmg"
   bash macos/finish.sh "$app" "$arch"
   test -d "$app/Contents/PlugIns/HapiNotificationService.appex"
-  ditto -c -k --keepParent --norsrc "$app" "dist/$file"
+  bash macos/dmg.sh "$app" "$arch" "$PWD/dist/$file"
 fi
-unzip -tq "dist/$file"
 bash scripts/metadata.sh "$file"

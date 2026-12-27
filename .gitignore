@@ -12,3 +12,4 @@
 *.provisionprofile
 *.password
 .DS_Store
+*.dmg

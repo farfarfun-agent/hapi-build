@@ -44,10 +44,10 @@ cat > notes.md <<EOF
 | --- | --- | --- |
 | Android | [APK]($download/HAPI-$TAG-android.apk) | 已独立签名，包名为 com.farfarfun.agent.hapi，可与官方版共存 |
 | iPhone / iPad | [IPA]($download/HAPI-$TAG-ios-unsigned.ipa) | 未签名，安装前需要证书和描述文件 |
-| Mac · Apple 芯片 | [ARM64 ZIP]($download/HAPI-$TAG-macos-arm64.app.zip) | M 系列芯片 |
-| Mac · Intel | [x86_64 ZIP]($download/HAPI-$TAG-macos-x86_64.app.zip) | Intel 处理器 |
+| Mac · Apple 芯片 | [ARM64 DMG]($download/HAPI-$TAG-macos-arm64.dmg) | M 系列芯片 |
+| Mac · Intel | [x86_64 DMG]($download/HAPI-$TAG-macos-x86_64.dmg) | Intel 处理器 |
 
-Mac 版使用独立应用 ID 和 macOS 登录钥匙串。请退出旧版，安装对应架构并重新配对。若系统询问钥匙串权限，请核对应用后再授权。Mac 包采用本地签名，未通过 Apple 开发者签名和公证，系统可能阻止首次打开。
+Mac 版使用独立应用 ID 和 macOS 登录钥匙串。请退出旧版，打开对应的 DMG，将 Hapi 拖入右侧「应用程序」。从通用包升级后请重新配对。若系统询问钥匙串权限，请核对应用后再授权。Mac 包采用本地签名，未通过 Apple 开发者签名和公证，系统可能阻止首次打开。
 
 自建版未配置官方推送。安装后使用自己的 Hub 地址和令牌配对。
 
