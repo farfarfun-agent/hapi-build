@@ -40,7 +40,7 @@ cat > notes.md <<EOF
 
 | 平台 | 直接下载 | 安装说明 |
 | --- | --- | --- |
-| Android | [APK]($download/HAPI-$TAG-android.apk) | 已独立签名，包名为 `com.farfarfun.agent.hapi`，可与官方版共存 |
+| Android | [APK]($download/HAPI-$TAG-android.apk) | 已独立签名，包名为 com.farfarfun.agent.hapi，可与官方版共存 |
 | iPhone / iPad | [IPA]($download/HAPI-$TAG-ios-unsigned.ipa) | 未签名，安装前需要证书和描述文件 |
 | macOS | [Mac 应用 ZIP]($download/HAPI-$TAG-macos-unsigned.app.zip) | Mac Catalyst，含 Apple 芯片和 Intel 架构，未签名、未公证，配对需要钥匙串权限 |
 
@@ -54,6 +54,13 @@ promote=true
 if [[ -n "$latest" && "$(printf '%s\n' "$latest" "$TAG" | sort -V | tail -1)" != "$TAG" ]]; then
   promote=false
 fi
-gh release create "$TAG" release/* --target "$BUILD" --title "HAPI $TAG" \
+# An explicit historical target can require workflow privileges even for an existing tag.
+if git show-ref --verify --quiet "refs/tags/$TAG"; then
+  [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$BUILD" ]]
+  target=(--verify-tag)
+else
+  target=(--target "$BUILD")
+fi
+gh release create "$TAG" release/* "${target[@]}" --title "HAPI $TAG" \
   --latest="$promote" --notes-file notes.md
 echo "已发布 [$TAG]($url/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
